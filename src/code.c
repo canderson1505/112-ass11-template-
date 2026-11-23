@@ -122,6 +122,15 @@ int is_anagram(const char *a, const char *b)
 void test_strlen_basic(void)
 {
     TEST_FAIL_MESSAGE("Not implemented yet: write test_strlen_basic (see STEP 1 in code.h)");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(5, (int)strlen("hello"), "strlen(\"hello\") should be 5");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, (int)strlen("a"), "strlen(\"a\") should be 1");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(13, (int)strlen("Hello, World!"), "strlen(\"Hello, World!\") should be 13");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(4, (int)strlen("  x "), "strlen(\"  x \") should be 4");
+
 }
 
 /*
@@ -139,6 +148,19 @@ void test_strlen_basic(void)
 void test_strlen_edge_cases(void)
 {
     TEST_FAIL_MESSAGE("Not implemented yet: write test_strlen_edge_cases (see STEP 2 in code.h)");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, (int)strlen(""), "strlen(\"\") should be 0");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(3, (int)strlen("abc"), "strlen(\"abc\") should be 3");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(10, (int)sizeof("abc"), "sizeof(\"abc\") should be 10");
+
+    const char embedded[] = "ab\0cd";
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(2, (int)strlen(embedded), "strlen(\"ab\\0cd\") should be 2");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(5, (int)strlen("line\n"), "strlen(\"line\\n\") should be 5");
+    
 }
 
 /*
@@ -159,6 +181,22 @@ void test_strlen_edge_cases(void)
 void test_strcmp_signs(void)
 {
     TEST_FAIL_MESSAGE("Not implemented yet: write test_strcmp_signs (see STEP 3 in code.h)");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, strcmp("same", "same"), "strcmp(\"same\", \"same\") should be 0");
+
+    TEST_ASSERT_TRUE(strcmp("apple", "banana") < 0, "strcmp(\"apple\", \"banana\") should be negative");
+
+    TEST_ASSERT_TRUE(strcmp("banana", "apple") > 0, "strcmp(\"banana\", \"apple\") should be positive");
+
+    TEST_ASSERT_TRUE(strcmp("app", "apple") < 0, "strcmp(\"app\", \"apple\") should be negative");
+
+    TEST_ASSERT_TRUE(strcmp("apple", "app") > 0, "strcmp(\"apple\", \"app\") should be positive");
+
+    TEST_ASSERT_TRUE(strcmp("Zebra", "apple") < 0, "strcmp(\"Zebra\", \"apple\") should be negative");
+
+    TEST_ASSERT_TRUE(strcmp("a", "A") > 0, "strcmp(\"a\", \"A\") should be positive");
+
+    TEST_ASSERT_TRUE(strcmp("", "a") < 0, "strcmp(\"\", \"a\") should be negative");
 }
 
 /*
@@ -174,6 +212,21 @@ void test_strcmp_signs(void)
 void test_atoi_valid(void)
 {
     TEST_FAIL_MESSAGE("Not implemented yet: write test_atoi_valid (see STEP 4 in code.h)");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(123, atoi("123"), "atoi(\"123\") should be 123");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, atoi("0"), "atoi(\"0\") should be 0");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(-45, atoi("-45"), "atoi(\"-45\") should be -45");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(7, atoi("+7"), "atoi(\"+7\") should be 7");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(42, atoi("  42"), "atoi(\"  42\") should be 42");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(7, atoi("007"), "atoi(\"007\") should be 7");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(2147483647, atoi("2147483647"), "atoi(\"2147483647\") should be 2147483647");
+
 }
 
 /*
@@ -190,6 +243,18 @@ void test_atoi_valid(void)
 void test_atoi_partial_and_invalid(void)
 {
     TEST_FAIL_MESSAGE("Not implemented yet: write test_atoi_partial_and_invalid (see STEP 5 in code.h)");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(12, atoi("12abc"), "atoi(\"12abc\") should be 12");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, atoi("abc"), "atoi(\"abc\") should be 0");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, atoi(""), "atoi(\"\") should be 0");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, atoi("-"), "atoi(\"-\") should be 0");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(3, atoi("3.9"), "atoi(\"3.9\") should be 3");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, atoi("1 2"), "atoi(\"1 2\") should be 1");
 }
 
 /*
@@ -206,6 +271,18 @@ void test_atoi_partial_and_invalid(void)
 void test_atol(void)
 {
     TEST_FAIL_MESSAGE("Not implemented yet: write test_atol (see STEP 6 in code.h)");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(123456, (int)atol("123456"), "atol(\"123456\") should be 123456");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(2000000000, (int)atol("2000000000"), "atol(\"2000000000\") should be 2000000000");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(-2000000000, (int)atol("-2000000000"), "atol(\"-20000000₀\") should be -");
+2₀₀₀₀₀₀₀₀₀
+    TEST_ASSERT_EQUAL_INT_MESSAGE(-99, (int)atol("  -99"), "atol(\"  -99\") should be -99");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(42, (int)atol("42xyz"), "atol(\"42xyz\") should be 42");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, (int)atol("abc"), "atol(\"abc\") should be 0");
 }
 
 /*
