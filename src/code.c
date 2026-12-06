@@ -99,14 +99,19 @@ int cmp_str(const void *a, const void *b)
 int is_anagram(const char *a, const char *b)
 {
     size_t la = strlen(a), lb = strlen(b);
-
     char first[64], second[64];
 
     if (la != lb || la >= sizeof first)
-    
         return 0;
-}
 
+    strcpy(first, a);
+    strcpy(second, b);
+
+    qsort(first, la, sizeof(char), cmp_char);
+    qsort(second, lb, sizeof(char), cmp_char);
+
+    return strcmp(first, second) == 0;
+}
 /* ======================================================================
  * PART 1: Text and numbers (every case is listed - just turn them into assertions)
  * ====================================================================== */
@@ -125,7 +130,6 @@ int is_anagram(const char *a, const char *b)
 
 void test_strlen_basic(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_strlen_basic (see STEP 1 in code.h)");
 
     TEST_ASSERT_EQUAL_INT_MESSAGE(5, (int)strlen("hello"), "strlen(\"hello\") should be 5");
 
@@ -151,13 +155,14 @@ void test_strlen_basic(void)
 
 void test_strlen_edge_cases(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_strlen_edge_cases (see STEP 2 in code.h)");
 
     TEST_ASSERT_EQUAL_INT_MESSAGE(0, (int)strlen(""), "strlen(\"\") should be 0");
 
-    TEST_ASSERT_EQUAL_INT_MESSAGE(3, (int)strlen("abc"), "strlen(\"abc\") should be 3");
+    char buf[10] = "abc";
 
-    TEST_ASSERT_EQUAL_INT_MESSAGE(10, (int)sizeof("abc"), "sizeof(\"abc\") should be 10");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(3, (int)strlen(buf), "strlen(buf) should be 3");
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(10, (int)sizeof(buf), "sizeof(buf) should be 10");
 
     const char embedded[] = "ab\0cd";
 
@@ -184,23 +189,22 @@ void test_strlen_edge_cases(void)
 
 void test_strcmp_signs(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_strcmp_signs (see STEP 3 in code.h)");
 
     TEST_ASSERT_EQUAL_INT_MESSAGE(0, strcmp("same", "same"), "strcmp(\"same\", \"same\") should be 0");
 
-    TEST_ASSERT_TRUE(strcmp("apple", "banana") < 0, "strcmp(\"apple\", \"banana\") should be negative");
+    TEST_ASSERT_TRUE_MESSAGE(strcmp("apple", "banana") < 0, "strcmp(\"apple\", \"banana\") should be negative");
 
-    TEST_ASSERT_TRUE(strcmp("banana", "apple") > 0, "strcmp(\"banana\", \"apple\") should be positive");
+    TEST_ASSERT_TRUE_MESSAGE(strcmp("banana", "apple") > 0, "strcmp(\"banana\", \"apple\") should be positive");
 
-    TEST_ASSERT_TRUE(strcmp("app", "apple") < 0, "strcmp(\"app\", \"apple\") should be negative");
+    TEST_ASSERT_TRUE_MESSAGE(strcmp("app", "apple") < 0, "strcmp(\"app\", \"apple\") should be negative");
 
-    TEST_ASSERT_TRUE(strcmp("apple", "app") > 0, "strcmp(\"apple\", \"app\") should be positive");
+    TEST_ASSERT_TRUE_MESSAGE(strcmp("apple", "app") > 0, "strcmp(\"apple\", \"app\") should be positive");
 
-    TEST_ASSERT_TRUE(strcmp("Zebra", "apple") < 0, "strcmp(\"Zebra\", \"apple\") should be negative");
+    TEST_ASSERT_TRUE_MESSAGE(strcmp("Zebra", "apple") < 0, "strcmp(\"Zebra\", \"apple\") should be negative");
 
-    TEST_ASSERT_TRUE(strcmp("a", "A") > 0, "strcmp(\"a\", \"A\") should be positive");
+    TEST_ASSERT_TRUE_MESSAGE(strcmp("a", "A") > 0, "strcmp(\"a\", \"A\") should be positive");
 
-    TEST_ASSERT_TRUE(strcmp("", "a") < 0, "strcmp(\"\", \"a\") should be negative");
+    TEST_ASSERT_TRUE_MESSAGE(strcmp("", "a") < 0, "strcmp(\"\", \"a\") should be negative");
 }
 
 /*
@@ -215,7 +219,7 @@ void test_strcmp_signs(void)
 
 void test_atoi_valid(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_atoi_valid (see STEP 4 in code.h)");
+
 
     TEST_ASSERT_EQUAL_INT_MESSAGE(123, atoi("123"), "atoi(\"123\") should be 123");
 
@@ -246,7 +250,6 @@ void test_atoi_valid(void)
 
 void test_atoi_partial_and_invalid(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_atoi_partial_and_invalid (see STEP 5 in code.h)");
 
     TEST_ASSERT_EQUAL_INT_MESSAGE(12, atoi("12abc"), "atoi(\"12abc\") should be 12");
 
@@ -274,14 +277,13 @@ void test_atoi_partial_and_invalid(void)
 
 void test_atol(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_atol (see STEP 6 in code.h)");
 
     TEST_ASSERT_EQUAL_INT_MESSAGE(123456, (int)atol("123456"), "atol(\"123456\") should be 123456");
 
     TEST_ASSERT_EQUAL_INT_MESSAGE(2000000000, (int)atol("2000000000"), "atol(\"2000000000\") should be 2000000000");
 
-    TEST_ASSERT_EQUAL_INT_MESSAGE(-2000000000, (int)atol("-2000000000"), "atol(\"-20000000₀\") should be -");
-2₀₀₀₀₀₀₀₀₀
+    TEST_ASSERT_EQUAL_INT_MESSAGE(-2000000000, (int)atol("-2000000000"), "atol(\"-2000000000\") should be -2000000000");
+
     TEST_ASSERT_EQUAL_INT_MESSAGE(-99, (int)atol("  -99"), "atol(\"  -99\") should be -99");
 
     TEST_ASSERT_EQUAL_INT_MESSAGE(42, (int)atol("42xyz"), "atol(\"42xyz\") should be 42");
@@ -333,24 +335,13 @@ void test_atof(void)
 
 void test_sqrt(void)
 {
-    
-    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1024.0, pow(2.0, 10.0), "positive exponent");
-
-    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.0, pow(5.0, 0.0), "zero exponent");
-
-    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.0, pow(0.0, 0.0), "zero to zero");
-
-    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(0.5, pow(2.0, -1.0), "negative exponent");
-
-    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(-8.0, pow(-2.0, 3.0), "negative base odd exponent");
-
-    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(4.0, pow(-2.0, 2.0), "negative base even exponent");
-
-    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(3.0, pow(9.0, 0.5), "fractional exponent");
-
-    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(100.0, pow(10.0, 2.0), "ten squared");
-
-    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.0, pow(1.0, 1000.0), "one to a large power");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(0.0, sqrt(0.0), "sqrt zero");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.0, sqrt(1.0), "sqrt one");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(4.0, sqrt(16.0), "sqrt sixteen");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(12.0, sqrt(144.0), "sqrt 144");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(0.5, sqrt(0.25), "sqrt quarter");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1000.0, sqrt(1000000.0), "sqrt million");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.4142135623730951, sqrt(2.0), "sqrt two");
 }
 
 /*
@@ -674,7 +665,7 @@ void test_strcpy_strcat(void)
 void test_strchr(void)
 {
     const char s[] = "hello";
-    char *found;
+    const char *found;
 
     found = strchr(s, 'l');
     TEST_ASSERT_NOT_NULL_MESSAGE(found, "find first l");
